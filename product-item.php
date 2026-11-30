@@ -40,6 +40,12 @@ $estrellas = round($producto['valoracion']);
                         <i class="bi-cart-fill me-1"></i>
                         Añadir al carrito
                     </button>
+                    <button class="btn btn-outline-danger flex-shrink-0 ms-2" type="button"
+                            data-fav-id="<?= (int)$producto['id'] ?>"
+                            onclick="toggleFavorito(<?= (int)$producto['id'] ?>)"
+                            aria-label="Favorito">
+                        <i class="bi-heart"></i>
+                    </button>
                 </div>
             </div>
         </div>
