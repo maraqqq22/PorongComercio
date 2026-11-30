@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS categorias (
 -- Permite relacionar varios productos con varias categorías.
 
 CREATE TABLE IF NOT EXISTS producto_categoria (
-    id_producto INT(11) NOT NULL,
+    id_producto INT(10) UNSIGNED NOT NULL,
     id_categoria INT NOT NULL,
 
     PRIMARY KEY (id_producto, id_categoria),
@@ -33,9 +33,7 @@ CREATE TABLE IF NOT EXISTS producto_categoria (
         REFERENCES categorias(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 
 -- 3. Insertar categorías iniciales
 INSERT IGNORE INTO categorias (nombre) VALUES
