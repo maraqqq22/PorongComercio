@@ -4,14 +4,20 @@
   Fecha     : 05 Octubre 2026
 -->
 <?php
+session_start();
+
 $pagina = $_GET['p'] ?? null;
 $idproducto = $_GET['id'] ?? null;
-$tipo = $_GET['tipo'] ?? 'todos';  
+$tipo = $_GET['tipo'] ?? 'todos';
+
 // Conexión con la bbdd
 require_once 'conexion.php';
+
+$sesionIniciada = isset($_SESSION['usuario_id']);
+$nombreCuenta = $_SESSION['nombre_usuario'] ?? 'Cuenta';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="utf-8" />
@@ -32,30 +38,77 @@ require_once 'conexion.php';
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container px-4 px-lg-5">
             <a class="navbar-brand" href="index.php">Mi Tienda</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent"
+                aria-controls="navbarSupportedContent"
+                aria-expanded="false"
+                aria-label="Mostrar navegación"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
-                    <li class="nav-item"><a class="nav-link <?php if ($pagina != 'tienda') print 'active'; ?>" aria-current="page" href="index.php">Inicio</a></li>
-                    <li class="nav-item"><a class="nav-link" href="index.php?p=contacta">Conócenos</a></li>
+                    <li class="nav-item">
+                        <a
+                            class="nav-link <?php if ($pagina != 'tienda') print 'active'; ?>"
+                            aria-current="page"
+                            href="index.php"
+                        >Inicio</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.php?p=contacta">Conócenos</a>
+                    </li>
+
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle <?php if ($pagina == 'tienda') print 'active'; ?>" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Tienda</a>
+                        <a
+                            class="nav-link dropdown-toggle <?php if ($pagina == 'tienda') print 'active'; ?>"
+                            id="navbarDropdown"
+                            href="#"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >Tienda</a>
+
                         <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <li><a class="dropdown-item" href="index.php?p=tienda">Todos los Productos</a></li>
                             <li>
-                                <hr class="dropdown-divider" />
+                                <a class="dropdown-item" href="index.php?p=tienda">Todos los Productos</a>
                             </li>
-                            <li><a class="dropdown-item" href="index.php?p=tienda&tipo=populares">Productos Populares</a></li>
-                            <li><a class="dropdown-item" href="index.php?p=tienda&tipo=ofertas">Productos en Oferta</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <a class="dropdown-item" href="index.php?p=tienda&tipo=populares">Productos Populares</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="index.php?p=tienda&tipo=ofertas">Productos en Oferta</a>
+                            </li>
                         </ul>
                     </li>
                 </ul>
-                <form class="d-flex">
-                    <button class="btn btn-outline-dark" type="submit">
-                        <i class="bi-cart-fill me-1"></i>
-                        Carrito
-                        <span class="badge bg-dark text-white ms-1 rounded-pill">0</span>
-                    </button>
-                </form>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a
+                        class="btn btn-outline-dark"
+                        href="<?= $sesionIniciada ? 'cuenta.php' : 'login.php' ?>"
+                    >
+                        <i class="bi-person-fill me-1"></i>
+                        <?= $sesionIniciada
+                            ? htmlspecialchars((string) $nombreCuenta, ENT_QUOTES, 'UTF-8')
+                            : 'Cuenta' ?>
+                    </a>
+
+                    <form class="d-flex m-0">
+                        <button class="btn btn-outline-dark" type="submit">
+                            <i class="bi-cart-fill me-1"></i>
+                            Carrito
+                            <span class="badge bg-dark text-white ms-1 rounded-pill">0</span>
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </nav>
