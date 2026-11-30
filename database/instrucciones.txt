@@ -1,0 +1,1 @@
+En http://localhost/phpmyadmin/index.php tiene que haber una base de datos llamada "startshop" con las tablas que hay en la carpeta que tiene este .txt.
