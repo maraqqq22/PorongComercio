@@ -1,257 +1,234 @@
 <?php
-/*
- * products-section.php
- * Listado de productos de la tienda. Admite:
- *   ?tipo=populares        -> los 3 productos más populares
- *   ?tipo=ofertas          -> productos rebajados
- *   ?categoria=ID          -> filtrar por categoría (solo en el listado normal)
- *   (sin parámetros)       -> todos los productos
- *
- * Necesita que $conexion (conexion.php) ya esté incluida.
- */
-
-// Tipo de listado; por defecto 'todos'
 $tipo = $_GET['tipo'] ?? 'todos';
 
-// Valores por defecto, para que estas variables existan siempre
+if (!in_array($tipo, ['todos', 'populares', 'ofertas'], true)) {
+    $tipo = 'todos';
+}
+
 $categorias = [];
 $categoriaSeleccionada = null;
 $nombreCategoria = null;
 $productos = null;
-$titulo_seccion = "Todos los productos";
+$errorCatalogo = null;
 
 try {
-    // Categorías para los botones de filtro
-    $consultaCategorias = $conexion->query(
+    // Cargar categorías
+    $resultadoCategorias = $conexion->query(
         "SELECT id, nombre FROM categorias ORDER BY nombre"
     );
-    $categorias = $consultaCategorias->fetch_all(MYSQLI_ASSOC);
+    $categorias = $resultadoCategorias->fetch_all(MYSQLI_ASSOC);
 
-    if ($tipo === 'populares') {
+    // Validar la categoría recibida
+    $categoriaInvalida = false;
 
-        $titulo_seccion = "Productos Más Populares";
-        $productos = $conexion->query(
-            "SELECT id, referencia, nombre, precio, precio_rebajado,
-                    descripcion, valoracion, ranking_popular
-             FROM productos
-             WHERE ranking_popular IS NOT NULL
-             ORDER BY ranking_popular ASC
-             LIMIT 3"
-        );
-
-    } elseif ($tipo === 'ofertas') {
-
-        $titulo_seccion = "Productos en Oferta";
-        $productos = $conexion->query(
-            "SELECT id, referencia, nombre, precio, precio_rebajado,
-                    descripcion, valoracion, ranking_popular
-             FROM productos
-             WHERE precio_rebajado IS NOT NULL AND precio_rebajado > 0"
-        );
-
-    } else {
-
-        // Listado normal, con posible filtro por categoría
+    if (isset($_GET['categoria'])) {
         $categoriaSeleccionada = filter_var(
-            $_GET['categoria'] ?? null,
+            $_GET['categoria'],
             FILTER_VALIDATE_INT,
             ['options' => ['min_range' => 1]]
         );
-        if ($categoriaSeleccionada === false) {
-            $categoriaSeleccionada = null;
-        }
 
-        // Comprobar que la categoría seleccionada existe
-        if ($categoriaSeleccionada !== null) {
+        if ($categoriaSeleccionada === false) {
+            $categoriaInvalida = true;
+            $categoriaSeleccionada = null;
+        } else {
             foreach ($categorias as $categoria) {
-                if ((int)$categoria['id'] === $categoriaSeleccionada) {
+                if ((int) $categoria['id'] === $categoriaSeleccionada) {
                     $nombreCategoria = $categoria['nombre'];
                     break;
                 }
             }
-        }
 
-        if ($nombreCategoria !== null) {
-
-            // Productos de la categoría seleccionada
-            $titulo_seccion = $nombreCategoria;
-            $stmt = $conexion->prepare(
-                "SELECT p.id, p.referencia, p.nombre, p.precio,
-                        p.precio_rebajado, p.descripcion, p.valoracion,
-                        p.ranking_popular
-                 FROM productos p
-                 INNER JOIN producto_categoria pc
-                    ON p.id = pc.id_producto
-                 WHERE pc.id_categoria = ?
-                 ORDER BY p.id"
-            );
-            $stmt->bind_param("i", $categoriaSeleccionada);
-            $stmt->execute();
-            $productos = $stmt->get_result();
-
-        } elseif (!isset($_GET['categoria'])) {
-
-            // Sin categoría seleccionada: mostrar todo
-            $productos = $conexion->query(
-                "SELECT id, referencia, nombre, precio, precio_rebajado,
-                        descripcion, valoracion, ranking_popular
-                 FROM productos
-                 ORDER BY id"
-            );
-
-        } else {
-            // El identificador recibido no corresponde a una categoría válida
-            $productos = null;
+            if ($nombreCategoria === null) {
+                $categoriaInvalida = true;
+            }
         }
     }
 
+    // Crear la consulta de productos
+    $sql = "SELECT p.id, p.referencia, p.nombre, p.precio,
+                   p.precio_rebajado, p.descripcion, p.valoracion
+            FROM productos p";
+
+    $condiciones = [];
+    $parametros = [];
+
+    if ($categoriaSeleccionada !== null && !$categoriaInvalida) {
+        $sql .= " INNER JOIN producto_categoria pc ON pc.id_producto = p.id";
+        $condiciones[] = "pc.id_categoria = ?";
+        $parametros[] = $categoriaSeleccionada;
+    }
+
+    if ($categoriaInvalida) {
+        $condiciones[] = "1 = 0";
+    }
+
+    if ($tipo === 'ofertas') {
+        $condiciones[] = "p.precio_rebajado IS NOT NULL
+                          AND p.precio_rebajado > 0";
+    }
+
+    if ($condiciones) {
+        $sql .= " WHERE " . implode(" AND ", $condiciones);
+    }
+
+    if ($tipo === 'populares') {
+        $sql .= " ORDER BY p.valoracion DESC, p.id ASC LIMIT 3";
+    } else {
+        $sql .= " ORDER BY p.id ASC";
+    }
+
+    $stmt = $conexion->prepare($sql);
+
+    if ($parametros) {
+        $stmt->bind_param("i", $parametros[0]);
+    }
+
+    $stmt->execute();
+    $productos = $stmt->get_result();
+
 } catch (mysqli_sql_exception $e) {
-    die("Error al consultar los productos: " . $e->getMessage());
+    $errorCatalogo = $e->getMessage();
+}
+
+if ($nombreCategoria !== null) {
+    $tituloSeccion = $nombreCategoria;
+} elseif ($tipo === 'populares') {
+    $tituloSeccion = 'Productos más populares';
+} elseif ($tipo === 'ofertas') {
+    $tituloSeccion = 'Productos en oferta';
+} else {
+    $tituloSeccion = 'Todos los productos';
 }
 ?>
 
-<!-- Sección del catálogo -->
 <section class="py-5 bg-light">
     <div class="container px-4 px-lg-5 mt-5">
 
-        <!-- Título del catálogo -->
-        <h2 class="fw-bolder mb-4"><?= htmlspecialchars($titulo_seccion) ?></h2>
+        <h2 class="fw-bolder mb-4">
+            <?= htmlspecialchars($tituloSeccion, ENT_QUOTES, 'UTF-8') ?>
+        </h2>
 
-        <!-- Filtros de categorías (solo en el listado normal) -->
-        <?php if ($tipo !== 'populares' && $tipo !== 'ofertas'): ?>
-            <div class="d-flex flex-wrap gap-2 mb-4">
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <?php
+            $urlTipo = $tipo !== 'todos'
+                ? '&tipo=' . rawurlencode($tipo)
+                : '';
+            ?>
 
-                <a href="index.php?p=tienda"
-                   class="btn <?= $categoriaSeleccionada === null ? 'btn-dark' : 'btn-outline-dark' ?>">
-                    Todos
+            <a
+                href="index.php?p=tienda<?= $urlTipo ?>"
+                class="btn <?= $categoriaSeleccionada === null
+                    ? 'btn-dark'
+                    : 'btn-outline-dark' ?>">
+                Todos
+            </a>
+
+            <?php foreach ($categorias as $categoria): ?>
+                <?php
+                $idCategoria = (int) $categoria['id'];
+                $categoriaActiva = $categoriaSeleccionada === $idCategoria;
+                ?>
+
+                <a
+                    href="index.php?p=tienda&categoria=<?= $idCategoria ?><?= $urlTipo ?>"
+                    class="btn <?= $categoriaActiva
+                        ? 'btn-dark'
+                        : 'btn-outline-dark' ?>">
+                    <?= htmlspecialchars($categoria['nombre'], ENT_QUOTES, 'UTF-8') ?>
                 </a>
+            <?php endforeach; ?>
+        </div>
 
-                <?php foreach ($categorias as $categoria): ?>
-                    <a href="index.php?p=tienda&categoria=<?= (int)$categoria['id'] ?>"
-                       class="btn <?= $categoriaSeleccionada === (int)$categoria['id'] ? 'btn-dark' : 'btn-outline-dark' ?>">
-                        <?= htmlspecialchars($categoria['nombre']) ?>
-                    </a>
-                <?php endforeach; ?>
+        <?php if ($errorCatalogo !== null): ?>
 
+            <p class="alert alert-danger">
+                Error al cargar los productos:
+                <?= htmlspecialchars($errorCatalogo, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+
+        <?php elseif ($productos === null || $productos->num_rows === 0): ?>
+
+            <div class="text-center py-5">
+                <p class="lead">No se encontraron productos.</p>
+                <a href="index.php?p=tienda" class="btn btn-outline-dark">
+                    Ver todos los productos
+                </a>
             </div>
-        <?php endif; ?>
 
-        <!-- Productos -->
-        <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
+        <?php else: ?>
 
-            <?php if (!$productos || $productos->num_rows === 0): ?>
+            <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
 
-                <div class="col-12 text-center py-5">
-                    <p class="lead">No se han encontrado productos.</p>
-                    <a href="index.php?p=tienda" class="btn btn-outline-dark">
-                        Ver todos los productos
-                    </a>
-                </div>
-
-            <?php else: ?>
-
-                <?php foreach ($productos as $producto): ?>
-
+                <?php while ($producto = $productos->fetch_assoc()): ?>
                     <?php
-                        // ¿Está rebajado?
-                        $esta_rebajado = !is_null($producto['precio_rebajado'])
-                            && $producto['precio_rebajado'] > 0;
+                    $estaRebajado = $producto['precio_rebajado'] !== null
+                        && (float) $producto['precio_rebajado'] > 0;
 
-                        // Estrellas enteras (entre 0 y 5)
-                        $estrellas = max(0, min(5, (int)round($producto['valoracion'])));
+                    $estrellas = max(
+                        0,
+                        min(5, (int) round((float) $producto['valoracion']))
+                    );
                     ?>
 
                     <div class="col mb-5">
                         <div class="card h-100">
 
-                            <!-- Podio (solo en la sección de populares) -->
-                            <?php if ($tipo === 'populares' && !is_null($producto['ranking_popular'])): ?>
-                                <?php
-                                    $podio = [
-                                        1 => ['texto' => '#1 Más Popular', 'clase' => 'bg-warning text-dark'],
-                                        2 => ['texto' => '#2 Popular',     'clase' => 'bg-secondary text-white'],
-                                        3 => ['texto' => '#3 Popular',     'clase' => 'bg-danger text-white']
-                                    ];
-                                    $puesto = (int)$producto['ranking_popular'];
-                                ?>
-                                <?php if (isset($podio[$puesto])): ?>
-                                    <div class="badge <?= $podio[$puesto]['clase'] ?> position-absolute"
-                                         style="top: 0.5rem; left: 0.5rem">
-                                        <?= $podio[$puesto]['texto'] ?>
-                                    </div>
-                                <?php endif; ?>
-                            <?php endif; ?>
-
-                            <!-- Etiqueta de oferta -->
-                            <?php if ($esta_rebajado): ?>
-                                <div class="badge bg-dark text-white position-absolute"
-                                     style="top: 0.5rem; right: 0.5rem">
-                                    Sale
+                            <?php if ($estaRebajado): ?>
+                                <div
+                                    class="badge bg-dark text-white position-absolute"
+                                    style="top: 0.5rem; right: 0.5rem">
+                                    Oferta
                                 </div>
                             <?php endif; ?>
 
-                            <!-- Imagen (de momento estática) -->
-                            <img class="card-img-top"
-                                 src="https://dummyimage.com/450x300/dee2e6/6c757d.jpg"
-                                 alt="<?= htmlspecialchars($producto['nombre']) ?>" />
+                            <img
+                                class="card-img-top"
+                                src="https://dummyimage.com/450x300/dee2e6/6c757d.jpg"
+                                alt="<?= htmlspecialchars($producto['nombre'], ENT_QUOTES, 'UTF-8') ?>"
+                            >
 
-                            <!-- Información del producto -->
                             <div class="card-body p-4">
                                 <div class="text-center">
+                                    <h5 class="fw-bolder">
+                                        <?= htmlspecialchars($producto['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                                    </h5>
 
-                                    <h5 class="fw-bolder"><?= htmlspecialchars($producto['nombre']) ?></h5>
-
-                                    <!-- Valoración -->
                                     <div class="d-flex justify-content-center small text-warning mb-2">
                                         <?php for ($i = 1; $i <= 5; $i++): ?>
-                                            <?php if ($i <= $estrellas): ?>
-                                                <div class="bi-star-fill"></div>
-                                            <?php else: ?>
-                                                <div class="bi-star"></div>
-                                            <?php endif; ?>
+                                            <i class="bi <?= $i <= $estrellas
+                                                ? 'bi-star-fill'
+                                                : 'bi-star' ?>"></i>
                                         <?php endfor; ?>
                                     </div>
 
-                                    <!-- Precio -->
-                                    <?php if ($esta_rebajado): ?>
+                                    <?php if ($estaRebajado): ?>
                                         <span class="text-muted text-decoration-line-through">
-                                            $<?= number_format($producto['precio'], 2) ?>
+                                            $<?= number_format((float) $producto['precio'], 2) ?>
                                         </span>
-                                        $<?= number_format($producto['precio_rebajado'], 2) ?>
+                                        $<?= number_format((float) $producto['precio_rebajado'], 2) ?>
                                     <?php else: ?>
-                                        $<?= number_format($producto['precio'], 2) ?>
+                                        $<?= number_format((float) $producto['precio'], 2) ?>
                                     <?php endif; ?>
-
                                 </div>
                             </div>
 
-                            <!-- Acciones del producto -->
                             <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
-                                <div class="text-center d-flex justify-content-center gap-2">
-
-                                    <a class="btn btn-outline-dark mt-auto"
-                                       href="index.php?p=informacion-producto&id=<?= (int)$producto['id'] ?>">
-                                        Ver Producto
+                                <div class="text-center">
+                                    <a
+                                        class="btn btn-outline-dark mt-auto"
+                                        href="index.php?p=informacion-producto&id=<?= (int) $producto['id'] ?>">
+                                        Ver producto
                                     </a>
-
-                                    <!-- Favoritos (js/favoritos.js) -->
-                                    <button class="btn btn-outline-danger mt-auto" type="button"
-                                            data-fav-id="<?= (int)$producto['id'] ?>"
-                                            onclick="toggleFavorito(<?= (int)$producto['id'] ?>)"
-                                            aria-label="Favorito">
-                                        <i class="bi-heart"></i>
-                                    </button>
-
                                 </div>
                             </div>
 
                         </div>
                     </div>
+                <?php endwhile; ?>
 
-                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
 
-            <?php endif; ?>
-
-        </div>
     </div>
 </section>
