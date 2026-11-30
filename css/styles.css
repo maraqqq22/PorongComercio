@@ -12630,3 +12630,30 @@ fieldset:disabled .btn {
   }
 
 }
+
+/* Botón para volver arriba */
+#backToTop {
+  position: fixed;
+  right: 24px;
+  left: auto;
+  bottom: 24px;
+  z-index: 99999;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #212529;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+#backToTop.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.4s ease, visibility 0s;
+}
