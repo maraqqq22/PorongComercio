@@ -110,6 +110,10 @@ if ($sesionIniciada) {
                             ? htmlspecialchars((string) $nombreCuenta, ENT_QUOTES, 'UTF-8')
                             : 'Cuenta' ?>
                     </a>
+                    
+                    <a class="btn btn-outline-dark" href="index.php?p=favoritos">
+                        <i class="bi-heart-fill me-1"></i> Favoritos
+                    </a>
 
                     <a class="btn btn-outline-dark" href="carrito.php">
                         <i class="bi-cart-fill me-1"></i>
@@ -147,7 +151,9 @@ if ($sesionIniciada) {
         case 'solicitud-recibida':
             include 'solicitud-recibida.html';
             break;
-
+        case 'favoritos':
+            include 'favoritos.php';
+            break;
         default:
             // Página no encontrada.
             break;
@@ -253,6 +259,8 @@ if ($sesionIniciada) {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/scripts.js"></script>
+    <!-- Favoritos (cookie) -->
+    <script src="js/favoritos.js"></script>
 
     <button
         type="button"

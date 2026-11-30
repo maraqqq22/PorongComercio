@@ -68,7 +68,6 @@ $sesionIniciada = isset($_SESSION['usuario_id']);
                         <span>$<?= number_format((float) $producto['precio'], 2) ?></span>
                     <?php endif; ?>
                 </div>
-
                 <p class="lead">
                     <?= nl2br(htmlspecialchars(
                         $producto['descripcion'] ?? '',
@@ -77,84 +76,126 @@ $sesionIniciada = isset($_SESSION['usuario_id']);
                     )) ?>
                 </p>
 
+                <div class="d-flex align-items-start gap-2">
+                    <?php if ($sesionIniciada): ?>
+                        <form
+                            id="form-anadir-carrito"
+                            action="carrito.php"
+                            method="post"
+                            class="d-flex gap-2"
+                        >
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="<?= htmlspecialchars(
+                                    $_SESSION['csrf_carrito'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>"
+                            >
+                            <input type="hidden" name="accion" value="anadir">
+                            <input
+                                type="hidden"
+                                name="producto_id"
+                                value="<?= (int) $producto['id'] ?>"
+                            >
+
+                            <input
+                                class="form-control text-center"
+                                type="number"
+                                name="cantidad"
+                                min="1"
+                                max="99"
+                                value="1"
+                                required
+                                aria-label="Cantidad"
+                                style="max-width: 5rem"
+                            >
+
+                            <button
+                                class="btn btn-outline-dark flex-shrink-0"
+                                type="submit"
+                            >
+                                <i class="bi-cart-fill me-1"></i>
+                                Añadir al carrito
+                            </button>
+                        </form>
+                    <?php else: ?>
+                        <a class="btn btn-outline-dark" href="login.php">
+                            Inicia sesión para añadir al carrito
+                        </a>
+                    <?php endif; ?>
+
+                    <button
+                        class="btn btn-outline-danger flex-shrink-0"
+                        type="button"
+                        data-fav-id="<?= (int) $producto['id'] ?>"
+                        onclick="toggleFavorito(<?= (int) $producto['id'] ?>)"
+                        aria-label="Añadir a favoritos"
+                    >
+                        <i class="bi-heart"></i>
+                    </button>
+                </div>
+
                 <?php if ($sesionIniciada): ?>
-                    <form id="form-anadir-carrito" action="carrito.php" method="post" class="d-flex gap-2">
-                        <input
-                            type="hidden"
-                            name="csrf_token"
-                            value="<?= htmlspecialchars($_SESSION['csrf_carrito'], ENT_QUOTES, 'UTF-8') ?>"
-                        >
-                        <input type="hidden" name="accion" value="anadir">
-                        <input type="hidden" name="producto_id" value="<?= (int) $producto['id'] ?>">
-
-                        <input
-                            class="form-control text-center"
-                            type="number"
-                            name="cantidad"
-                            min="1"
-                            max="99"
-                            value="1"
-                            required
-                            aria-label="Cantidad"
-                            style="max-width: 5rem"
-                        >
-
-                        <button class="btn btn-outline-dark flex-shrink-0" type="submit">
-                            <i class="bi-cart-fill me-1"></i>
-                            Añadir al carrito
-                        </button>
-                    </form>
-
                     <script>
-                    document.getElementById('form-anadir-carrito')?.addEventListener('submit', async function (evento) {
-                        evento.preventDefault();
+                    document
+                        .getElementById('form-anadir-carrito')
+                        ?.addEventListener('submit', async function (evento) {
+                            evento.preventDefault();
 
-                        const formulario = this;
-                        const boton = formulario.querySelector('button[type="submit"]');
-                        const textoOriginal = boton.innerHTML;
+                            const formulario = this;
+                            const boton = formulario.querySelector(
+                                'button[type="submit"]'
+                            );
+                            const textoOriginal = boton.innerHTML;
 
-                        boton.disabled = true;
-                        boton.textContent = 'Añadiendo…';
+                            boton.disabled = true;
+                            boton.textContent = 'Añadiendo…';
 
-                        try {
-                            const respuesta = await fetch(formulario.action, {
-                                method: 'POST',
-                                body: new FormData(formulario),
-                                headers: {
-                                    'X-Requested-With': 'XMLHttpRequest',
-                                    'Accept': 'application/json'
+                            try {
+                                const respuesta = await fetch(formulario.action, {
+                                    method: 'POST',
+                                    body: new FormData(formulario),
+                                    headers: {
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                        'Accept': 'application/json'
+                                    }
+                                });
+
+                                const datos = await respuesta.json();
+
+                                if (!respuesta.ok || !datos.ok) {
+                                    throw new Error(
+                                        datos.mensaje
+                                        || 'No se pudo añadir el producto.'
+                                    );
                                 }
-                            });
 
-                            const datos = await respuesta.json();
+                                const contador = document.getElementById(
+                                    'contador-carrito'
+                                );
 
-                            if (!respuesta.ok || !datos.ok) {
-                                throw new Error(datos.mensaje || 'No se pudo añadir el producto.');
-                            }
+                                if (contador) {
+                                    contador.textContent = datos.cantidad;
+                                }
 
-                            const contador = document.getElementById('contador-carrito');
+                                boton.textContent = 'Añadido';
 
-                            if (contador) {
-                                contador.textContent = datos.cantidad;
-                            }
-
-                            boton.textContent = 'Añadido';
-
-                            setTimeout(() => {
+                                setTimeout(() => {
+                                    boton.innerHTML = textoOriginal;
+                                    boton.disabled = false;
+                                }, 1200);
+                            } catch (error) {
+                                alert(
+                                    error.message
+                                    || 'Error al añadir el producto.'
+                                );
                                 boton.innerHTML = textoOriginal;
                                 boton.disabled = false;
-                            }, 1200);
-                        } catch (error) {
-                            alert(error.message || 'Error al añadir el producto.');
-                            boton.innerHTML = textoOriginal;
-                            boton.disabled = false;
-                        }
-                    });
+                            }
+                        });
                     </script>
-                <?php else: ?>
-                    <a class="btn btn-outline-dark" href="login.php">
-                        Inicia sesión para añadir al carrito
-                    </a>
                 <?php endif; ?>
             </div>
         </div>
