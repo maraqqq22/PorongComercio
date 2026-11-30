@@ -259,6 +259,32 @@ require_once 'conexion.php';
     <!-- Core theme JS-->
     <script src="js/scripts.js"></script>
 
+<button
+    type="button"
+    id="backToTop"
+    class="back-to-top"
+    aria-label="Volver arriba"
+    title="Volver arriba">
+    <i class="bi bi-chevron-up" aria-hidden="true"></i>
+</button>
+
+<script>
+    const backToTop = document.getElementById('backToTop');
+
+    function actualizarBoton() {
+        backToTop.classList.toggle('visible', window.scrollY > 0);
+    }
+
+    window.addEventListener('scroll', actualizarBoton, { passive: true });
+
+    backToTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    actualizarBoton();
+</script>
+
+    
     <?php
     // Cerramos la conexión al final
     $conexion->close();
