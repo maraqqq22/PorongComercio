@@ -286,25 +286,25 @@ try {
                             <!-- Acciones del producto -->
                             <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
                                 <div class="text-center">
-
                                     <a
                                         class="btn btn-outline-dark mt-auto"
                                         href="index.php?p=informacion-producto&id=<?= (int)$producto['id'] ?>">
-
                                         Ver Producto
-
                                     </a>
 
+                                    <!-- Favoritos (js/favoritos.js) -->
+                                    <button class="btn btn-outline-danger mt-auto" type="button"
+                                            data-fav-id="<?= (int)$producto['id'] ?>"
+                                            onclick="toggleFavorito(<?= (int)$producto['id'] ?>)"
+                                            aria-label="Favorito">
+                                        <i class="bi-heart"></i>
+                                    </button>
                                 </div>
                             </div>
-
                         </div>
                     </div>
-
                 <?php endforeach; ?>
-
             <?php endif; ?>
-
         </div>
     </div>
 </section>
