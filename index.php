@@ -100,6 +100,10 @@ $nombreCuenta = $_SESSION['nombre_usuario'] ?? 'Cuenta';
                             ? htmlspecialchars((string) $nombreCuenta, ENT_QUOTES, 'UTF-8')
                             : 'Cuenta' ?>
                     </a>
+                    
+                    <a class="btn btn-outline-dark" href="index.php?p=favoritos">
+                        <i class="bi-heart-fill me-1"></i> Favoritos
+                    </a>
 
                     <form class="d-flex m-0">
                         <button class="btn btn-outline-dark" type="submit">
@@ -133,6 +137,9 @@ $nombreCuenta = $_SESSION['nombre_usuario'] ?? 'Cuenta';
             break;
         case 'solicitud-recibida':
             include 'solicitud-recibida.html';
+            break;
+        case 'favoritos':
+            include 'favoritos.php';
             break;
         default:
             //include 'error-404.html';
@@ -311,6 +318,8 @@ $nombreCuenta = $_SESSION['nombre_usuario'] ?? 'Cuenta';
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Core theme JS-->
     <script src="js/scripts.js"></script>
+    <!-- Favoritos (cookie) -->
+    <script src="js/favoritos.js"></script>
 
 <button
     type="button"
