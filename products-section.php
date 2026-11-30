@@ -304,7 +304,7 @@ try {
                         </div>
                     </div>
                 <?php endforeach; ?>
-            <?php endif; ?>
+            <!--<?php endif; ?>-->
         </div>
     </div>
 </section>
