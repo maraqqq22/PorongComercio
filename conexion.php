@@ -1,8 +1,3 @@
-<!--
-  Version   : 1.0
-  Autor     : Gabriel S.
-  Fecha     : 05 Octubre 2026
--->
 <?php
 // Archivo de conexión a la base de datos, usando MySQLi (PHP 7+)
 
