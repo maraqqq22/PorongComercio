@@ -11,12 +11,31 @@ $nombreCategoria = null;
 $productos = null;
 $errorCatalogo = null;
 
+// $lang viene de idioma.php (ya incluido en index.php)
+
 try {
-    // Cargar categorías
-    $resultadoCategorias = $conexion->query(
-        "SELECT id, nombre FROM categorias ORDER BY nombre"
+    // Cargar categorías (con su nombre traducido si existe; si no, el original)
+    $stmtCategorias = $conexion->prepare(
+        "SELECT c.id, COALESCE(ct.nombre, c.nombre) AS nombre,
+                ct.id_categoria IS NOT NULL AS traducida
+         FROM categorias c
+         LEFT JOIN categorias_traducciones ct
+                ON ct.id_categoria = c.id AND ct.idioma = ?
+         ORDER BY nombre"
     );
-    $categorias = $resultadoCategorias->fetch_all(MYSQLI_ASSOC);
+    $stmtCategorias->bind_param("s", $lang);
+    $stmtCategorias->execute();
+    $categorias = $stmtCategorias->get_result()->fetch_all(MYSQLI_ASSOC);
+
+    // Categorías sin traducir en este idioma: se traducen y se guardan solas
+    if ($lang !== 'es') {
+        foreach ($categorias as &$cat) {
+            if (!$cat['traducida']) {
+                $cat['nombre'] = traducirCategoria($conexion, (int) $cat['id'], $cat['nombre'], $lang);
+            }
+        }
+        unset($cat);
+    }
 
     // Validar la categoría recibida
     $categoriaInvalida = false;
@@ -45,18 +64,26 @@ try {
         }
     }
 
-    // Crear la consulta de productos
-    $sql = "SELECT p.id, p.referencia, p.nombre, p.precio,
-                   p.precio_rebajado, p.descripcion, p.valoracion
-            FROM productos p";
+    // Crear la consulta de productos (nombre y descripción traducidos si existen)
+    $sql = "SELECT p.id, p.referencia,
+                   COALESCE(pt.nombre, p.nombre) AS nombre,
+                   p.precio, p.precio_rebajado,
+                   COALESCE(pt.descripcion, p.descripcion) AS descripcion,
+                   p.valoracion,
+                   pt.id_producto IS NOT NULL AS traducido
+            FROM productos p
+            LEFT JOIN productos_traducciones pt
+                   ON pt.id_producto = p.id AND pt.idioma = ?";
 
     $condiciones = [];
-    $parametros = [];
+    $parametros = [$lang];   // el primer ? es el idioma
+    $tipos = "s";
 
     if ($categoriaSeleccionada !== null && !$categoriaInvalida) {
         $sql .= " INNER JOIN producto_categoria pc ON pc.id_producto = p.id";
         $condiciones[] = "pc.id_categoria = ?";
         $parametros[] = $categoriaSeleccionada;
+        $tipos .= "i";
     }
 
     if ($categoriaInvalida) {
@@ -79,11 +106,7 @@ try {
     }
 
     $stmt = $conexion->prepare($sql);
-
-    if ($parametros) {
-        $stmt->bind_param("i", $parametros[0]);
-    }
-
+    $stmt->bind_param($tipos, ...$parametros);
     $stmt->execute();
     $productos = $stmt->get_result();
 
@@ -94,11 +117,11 @@ try {
 if ($nombreCategoria !== null) {
     $tituloSeccion = $nombreCategoria;
 } elseif ($tipo === 'populares') {
-    $tituloSeccion = 'Productos más populares';
+    $tituloSeccion = translate('Productos más populares');
 } elseif ($tipo === 'ofertas') {
-    $tituloSeccion = 'Productos en oferta';
+    $tituloSeccion = translate('Productos en oferta');
 } else {
-    $tituloSeccion = 'Todos los productos';
+    $tituloSeccion = translate('Todos los productos');
 }
 ?>
 
@@ -121,7 +144,7 @@ if ($nombreCategoria !== null) {
                 class="btn <?= $categoriaSeleccionada === null
                     ? 'btn-dark'
                     : 'btn-outline-dark' ?>">
-                Todos
+                <?= translate('Todos') ?>
             </a>
 
             <?php foreach ($categorias as $categoria): ?>
@@ -143,16 +166,16 @@ if ($nombreCategoria !== null) {
         <?php if ($errorCatalogo !== null): ?>
 
             <p class="alert alert-danger">
-                Error al cargar los productos:
+                <?= translate('Error al cargar los productos') ?>:
                 <?= htmlspecialchars($errorCatalogo, ENT_QUOTES, 'UTF-8') ?>
             </p>
 
         <?php elseif ($productos === null || $productos->num_rows === 0): ?>
 
             <div class="text-center py-5">
-                <p class="lead">No se encontraron productos.</p>
+                <p class="lead"><?= translate('No se encontraron productos.') ?></p>
                 <a href="index.php?p=tienda" class="btn btn-outline-dark">
-                    Ver todos los productos
+                    <?= translate('Ver todos los productos') ?>
                 </a>
             </div>
 
@@ -162,6 +185,17 @@ if ($nombreCategoria !== null) {
 
                 <?php while ($producto = $productos->fetch_assoc()): ?>
                     <?php
+                    // Producto sin traducir en este idioma: se traduce y se guarda solo
+                    if ($lang !== 'es' && !$producto['traducido']) {
+                        [$producto['nombre'], $producto['descripcion']] = traducirProducto(
+                            $conexion,
+                            (int) $producto['id'],
+                            $producto['nombre'],
+                            $producto['descripcion'],
+                            $lang
+                        );
+                    }
+
                     $estaRebajado = $producto['precio_rebajado'] !== null
                         && (float) $producto['precio_rebajado'] > 0;
 
@@ -178,7 +212,7 @@ if ($nombreCategoria !== null) {
                                 <div
                                     class="badge bg-dark text-white position-absolute"
                                     style="top: 0.5rem; right: 0.5rem">
-                                    Oferta
+                                    <?= translate('Oferta') ?>
                                 </div>
                             <?php endif; ?>
 
@@ -218,14 +252,14 @@ if ($nombreCategoria !== null) {
                                     <a
                                         class="btn btn-outline-dark mt-auto"
                                         href="index.php?p=informacion-producto&id=<?= (int) $producto['id'] ?>">
-                                        Ver producto
+                                        <?= translate('Ver producto') ?>
                                     </a>
 
                                     <!-- Favoritos (js/favoritos.js) -->
                                     <button class="btn btn-outline-danger mt-auto" type="button"
                                             data-fav-id="<?= (int) $producto['id'] ?>"
                                             onclick="toggleFavorito(<?= (int) $producto['id'] ?>)"
-                                            aria-label="Favorito">
+                                            aria-label="<?= translate('Añadir a favoritos') ?>">
                                         <i class="bi-heart"></i>
                                     </button>
                                 </div>
