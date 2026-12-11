@@ -316,6 +316,9 @@ $stmt->close();
             <a class="btn btn-outline-dark" href="index.php?p=tienda">
                 Seguir comprando
             </a>
+            <a class="btn btn-dark" href="checkout.php">
+                Finalizar compra
+            </a>
 
             <form method="post" action="carrito.php">
                 <input
