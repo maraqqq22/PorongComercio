@@ -384,6 +384,7 @@ $csrfSeguro = htmlspecialchars(
         </section>
     </main>
 
-    <?php require_once __DIR__ . '/includes/footer.php'; ?>
+    
+    <?php include 'footer.php'; ?>
 </body>
 </html>

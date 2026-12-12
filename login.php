@@ -297,5 +297,7 @@ $correoSeguro = htmlspecialchars($correoFormulario, ENT_QUOTES, 'UTF-8');
             </div>
         </div>
     </main>
+    
+    <?php include 'footer.php'; ?>
 </body>
 </html>
