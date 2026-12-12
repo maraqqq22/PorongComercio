@@ -15,7 +15,7 @@ if (!$id || $id < 1) {
 }
 
 $stmt = $conexion->prepare(
-    'SELECT id, referencia, nombre, precio, precio_rebajado, descripcion, valoracion
+    'SELECT id, referencia, nombre, precio, precio_rebajado, descripcion, valoracion, imagen
      FROM productos
      WHERE id = ?'
 );
@@ -42,7 +42,13 @@ $sesionIniciada = isset($_SESSION['usuario_id']);
             <div class="col-md-6">
                 <img
                     class="card-img-top mb-5 mb-md-0"
-                    src="https://dummyimage.com/600x700/dee2e6/6c757d.jpg"
+                    src="assets/img/productos/<?= htmlspecialchars(
+                        !empty($producto['imagen']) ? $producto['imagen'] : 'sin-imagen.jpg',
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>"
+                    onerror="this.onerror=null;this.src='assets/img/productos/sin-imagen.jpg'"
+                    style="aspect-ratio: 1 / 1; object-fit: cover"
                     alt="<?= htmlspecialchars($producto['nombre'], ENT_QUOTES, 'UTF-8') ?>"
                 >
             </div>
