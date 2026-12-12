@@ -222,6 +222,11 @@ $stmt->close();
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
+        <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css"
+        rel="stylesheet"
+    >
+    
 </head>
 <body>
 <main class="container py-5">
@@ -331,5 +336,7 @@ $stmt->close();
         </div>
     <?php endif; ?>
 </main>
+
+<?php include 'footer.php'; ?>
 </body>
 </html>
