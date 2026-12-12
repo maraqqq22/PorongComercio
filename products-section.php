@@ -47,7 +47,7 @@ try {
 
     // Crear la consulta de productos
     $sql = "SELECT p.id, p.referencia, p.nombre, p.precio,
-                   p.precio_rebajado, p.descripcion, p.valoracion
+                   p.precio_rebajado, p.descripcion, p.valoracion, p.imagen
             FROM productos p";
 
     $condiciones = [];
@@ -184,7 +184,14 @@ if ($nombreCategoria !== null) {
 
                             <img
                                 class="card-img-top"
-                                src="https://dummyimage.com/450x300/dee2e6/6c757d.jpg"
+                                src="assets/img/productos/<?= htmlspecialchars(
+                                    !empty($producto['imagen']) ? $producto['imagen'] : 'sin-imagen.jpg',
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                                ) ?>"
+                                onerror="this.onerror=null;this.src='assets/img/productos/sin-imagen.jpg'"
+                                style="aspect-ratio: 1 / 1; object-fit: cover"
+                                loading="lazy"
                                 alt="<?= htmlspecialchars($producto['nombre'], ENT_QUOTES, 'UTF-8') ?>"
                             >
 
