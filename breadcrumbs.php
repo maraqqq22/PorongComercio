@@ -7,6 +7,7 @@
 
 $migas = [];
 
+
 switch ($pagina) {
 
     case 'tienda':
@@ -15,7 +16,10 @@ switch ($pagina) {
             ['nombre' => 'Inicio', 'url' => 'index.php'],
             ['nombre' => 'Tienda', 'url' => null]
         ];
-
+    if (!empty($busqueda)) {
+    $migas[1]['url'] = 'index.php?p=tienda';
+    $migas[] = ['nombre' => 'Búsqueda: "' . $busqueda . '"', 'url' => null];
+    }
         break;
 
     case 'contacta':

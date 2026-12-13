@@ -5,11 +5,17 @@ if (!in_array($tipo, ['todos', 'populares', 'ofertas'], true)) {
     $tipo = 'todos';
 }
 
+if (!isset($busqueda)) {
+    $busqueda = $_GET['q'] ?? '';
+    $busqueda = is_string($busqueda) ? trim($busqueda) : '';
+}
+
 $categorias = [];
 $categoriaSeleccionada = null;
 $nombreCategoria = null;
 $productos = null;
 $errorCatalogo = null;
+
 
 try {
     // Cargar categorías
@@ -52,12 +58,28 @@ try {
 
     $condiciones = [];
     $parametros = [];
+    $tiposParametros = '';                      // NUEVO
+
 
     if ($categoriaSeleccionada !== null && !$categoriaInvalida) {
         $sql .= " INNER JOIN producto_categoria pc ON pc.id_producto = p.id";
         $condiciones[] = "pc.id_categoria = ?";
         $parametros[] = $categoriaSeleccionada;
-    }
+         $tiposParametros .= 'i'; 
+    } if ($busqueda !== '') {
+        $palabras = preg_split('/\s+/u', $busqueda, -1, PREG_SPLIT_NO_EMPTY);
+        $palabras = array_slice($palabras, 0, 5);
+
+        foreach ($palabras as $palabra) {
+            // Escapar % y _ para que se busquen como texto normal.
+            $patron = '%' . addcslashes($palabra, '\\%_') . '%';
+
+            $condiciones[] = "(p.nombre LIKE ? OR p.descripcion LIKE ?)";
+            $parametros[] = $patron;
+            $parametros[] = $patron;
+            $tiposParametros .= 'ss';
+        }
+    }  
 
     if ($categoriaInvalida) {
         $condiciones[] = "1 = 0";
@@ -81,8 +103,10 @@ try {
     $stmt = $conexion->prepare($sql);
 
     if ($parametros) {
-        $stmt->bind_param("i", $parametros[0]);
+       $stmt->bind_param($tiposParametros, ...$parametros);
     }
+
+
 
     $stmt->execute();
     $productos = $stmt->get_result();
@@ -91,7 +115,9 @@ try {
     $errorCatalogo = $e->getMessage();
 }
 
-if ($nombreCategoria !== null) {
+if ($busqueda !== '') {
+    $tituloSeccion = 'Resultados para "' . $busqueda . '"';
+}elseif ($nombreCategoria !== null) {
     $tituloSeccion = $nombreCategoria;
 } elseif ($tipo === 'populares') {
     $tituloSeccion = 'Productos más populares';
@@ -114,6 +140,9 @@ if ($nombreCategoria !== null) {
             $urlTipo = $tipo !== 'todos'
                 ? '&tipo=' . rawurlencode($tipo)
                 : '';
+                   if ($busqueda !== '') {
+                $urlTipo .= '&q=' . rawurlencode($busqueda);
+            }
             ?>
 
             <a
@@ -150,7 +179,14 @@ if ($nombreCategoria !== null) {
         <?php elseif ($productos === null || $productos->num_rows === 0): ?>
 
             <div class="text-center py-5">
-                <p class="lead">No se encontraron productos.</p>
+                <p class="lead">
+                 <?php if ($busqueda !== ''): ?>
+                        No hay productos que coincidan con
+                        "<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>".
+                    <?php else: ?>  
+                No se encontraron productos.
+                 <?php endif; ?>
+                </p>
                 <a href="index.php?p=tienda" class="btn btn-outline-dark">
                     Ver todos los productos
                 </a>
