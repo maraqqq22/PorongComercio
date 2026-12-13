@@ -11,6 +11,12 @@ $pagina = $_GET['p'] ?? null;
 $idproducto = $_GET['id'] ?? null;
 $tipo = $_GET['tipo'] ?? 'todos';
 
+$busqueda = $_GET['q'] ?? '';
+$busqueda = is_string($busqueda) ? trim($busqueda) : '';
+$busqueda = function_exists('mb_substr')
+    ? mb_substr($busqueda, 0, 100, 'UTF-8')
+    : substr($busqueda, 0, 100);
+
 require_once 'conexion.php';
 
 $sesionIniciada = isset($_SESSION['usuario_id']);
@@ -99,6 +105,22 @@ if ($sesionIniciada) {
                         </ul>
                     </li>
                 </ul>
+
+                  <form class="d-flex me-lg-3 mb-2 mb-lg-0" role="search" action="index.php" method="get">
+                    <input type="hidden" name="p" value="tienda">
+                    <input
+                        class="form-control me-2"
+                        type="search"
+                        name="q"
+                        maxlength="100"
+                        placeholder="Buscar productos"
+                        aria-label="Buscar productos"
+                        value="<?= htmlspecialchars($busqueda, ENT_QUOTES, 'UTF-8') ?>"
+                    >
+                    <button class="btn btn-outline-dark" type="submit" aria-label="Buscar">
+                        <i class="bi-search"></i>
+                    </button>
+                </form>
 
                 <div class="d-flex align-items-center gap-2">
                     <a
