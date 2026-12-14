@@ -247,11 +247,11 @@ if ($busqueda !== '') {
 
                                     <?php if ($estaRebajado): ?>
                                         <span class="text-muted text-decoration-line-through">
-                                            $<?= number_format((float) $producto['precio'], 2) ?>
+                                            <?= number_format((float) $producto['precio'], 2, ',', '.') ?> €
                                         </span>
-                                        $<?= number_format((float) $producto['precio_rebajado'], 2) ?>
+                                        <?= number_format((float) $producto['precio_rebajado'], 2, ',', '.') ?> €
                                     <?php else: ?>
-                                        $<?= number_format((float) $producto['precio'], 2) ?>
+                                        <?= number_format((float) $producto['precio'], 2, ',', '.') ?> €
                                     <?php endif; ?>
                                 </div>
                             </div>

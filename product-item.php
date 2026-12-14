@@ -65,13 +65,13 @@ $sesionIniciada = isset($_SESSION['usuario_id']);
                 <div class="fs-5 mb-4">
                     <?php if ($estaRebajado): ?>
                         <span class="text-decoration-line-through">
-                            $<?= number_format((float) $producto['precio'], 2) ?>
+                            <?= number_format((float) $producto['precio'], 2, ',', '.') ?> €
                         </span>
                         <span>
-                            $<?= number_format((float) $producto['precio_rebajado'], 2) ?>
+                            <?= number_format((float) $producto['precio_rebajado'], 2, ',', '.') ?> €
                         </span>
                     <?php else: ?>
-                        <span>$<?= number_format((float) $producto['precio'], 2) ?></span>
+                        <span><?= number_format((float) $producto['precio'], 2, ',', '.') ?> €</span>
                     <?php endif; ?>
                 </div>
                 <p class="lead">
