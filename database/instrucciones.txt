@@ -1,1 +1,22 @@
-En http://localhost/phpmyadmin/index.php tiene que haber una base de datos llamada "startshop" con las tablas que hay en la carpeta que tiene este .txt.
+BASE DE DATOS "startshop"
+
+1. Abrir phpMyAdmin (http://localhost/phpmyadmin, o con el puerto que use tu Apache,
+   por ejemplo http://localhost:8080/phpmyadmin).
+2. Crear una base de datos llamada "startshop" (cotejamiento utf8mb4_general_ci).
+3. Con "startshop" seleccionada, ir a la pestaña Importar e importar los archivos
+   de esta carpeta EN ESTE ORDEN:
+
+   1. usuarios.sql
+   2. productos.sql
+   3. categorias.sql
+   4. carrito_items.sql
+   5. pedidos.sql
+   6. ropa.sql      (catálogo de ropa con imágenes; siempre el último)
+
+Notas:
+- El orden importa: unas tablas dependen de otras (claves foráneas).
+- ropa.sql se puede volver a importar sin duplicar datos. Tras cada "git pull"
+  que lo cambie, conviene importarlo otra vez.
+- Las imágenes de los productos están en assets/img/productos/.
+- Para probar el pago simulado: tarjeta 4242 4242 4242 4242 (aprobada)
+  o 4000 0000 0000 0002 (rechazada), con caducidad futura y cualquier CVV de 3 dígitos." con las tablas que hay en la carpeta que tiene este .txt.
