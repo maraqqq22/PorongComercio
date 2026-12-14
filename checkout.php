@@ -3,6 +3,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+require_once 'idioma.php';
 require_once 'conexion.php';
 
 // Que los errores de MySQL lancen excepciones (necesario para la transacción)
@@ -260,7 +261,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $total = calcularTotal($productos);
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= htmlspecialchars($idiomaActual) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -269,10 +270,17 @@ $total = calcularTotal($productos);
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css"
+        rel="stylesheet"
+    >
 </head>
 <body>
 <main class="container py-5">
-    <h1 class="mb-4">Finalizar compra</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Finalizar compra</h1>
+        <?php selectorIdioma(); ?>
+    </div>
 
     <?php if (!empty($errores)): ?>
         <div class="alert alert-danger" role="alert">
@@ -320,8 +328,8 @@ $total = calcularTotal($productos);
                 <h2 class="h5 mt-3">Pago (simulado)</h2>
                 <p class="text-muted small">
                     No se realiza ningún cobro real. Tarjeta de prueba que funciona:
-                    <code>4242 4242 4242 4242</code>. Tarjeta que se rechaza:
-                    <code>4000 0000 0000 0002</code>. Usa cualquier caducidad futura
+                    <code translate="no">4242 4242 4242 4242</code>. Tarjeta que se rechaza:
+                    <code translate="no">4000 0000 0000 0002</code>. Usa cualquier caducidad futura
                     (MM/AA) y cualquier CVV de 3 dígitos.
                 </p>
                 <div class="mb-3">
@@ -369,5 +377,7 @@ $total = calcularTotal($productos);
         </div>
     </div>
 </main>
+
+<?php include 'footer.php'; ?>
 </body>
 </html>
