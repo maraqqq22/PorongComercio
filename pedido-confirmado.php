@@ -3,6 +3,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+require_once 'idioma.php';
 require_once 'conexion.php';
 
 if (!isset($_SESSION['usuario_id'])) {
@@ -52,7 +53,7 @@ $items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= htmlspecialchars($idiomaActual) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -61,9 +62,17 @@ $stmt->close();
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css"
+        rel="stylesheet"
+    >
 </head>
 <body>
 <main class="container py-5">
+    <div class="d-flex justify-content-end mb-3">
+        <?php selectorIdioma(); ?>
+    </div>
+
     <div class="alert alert-success" role="alert">
         <h1 class="h4 mb-1">¡Gracias por tu compra!</h1>
         Pedido nº <strong><?= (int) $pedido['id'] ?></strong> pagado con la tarjeta
@@ -110,5 +119,7 @@ $stmt->close();
 
     <a class="btn btn-dark" href="index.php">Volver a la tienda</a>
 </main>
+
+<?php include 'footer.php'; ?>
 </body>
 </html>

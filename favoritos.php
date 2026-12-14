@@ -25,7 +25,7 @@ if ($ids) {
             <div class="card h-100">
               <div class="card-body">
                 <h5><?= htmlspecialchars($p['nombre']) ?></h5>
-                <p>$<?= number_format($p['precio'], 2) ?></p>
+                <p><?= number_format($p['precio'], 2, ',', '.') ?> €</p>
                 <!-- Ajusta este enlace a como se abre la ficha en vuestro proyecto -->
                 <a href="index.php?id=<?= (int)$p['id'] ?>" class="btn btn-outline-dark">Ver</a>
               </div>
