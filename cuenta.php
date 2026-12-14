@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once 'idioma.php';
 
 if (!isset($_SESSION['usuario_id'])) {
     header('Location: login.php');
@@ -206,7 +207,7 @@ $csrfSeguro = htmlspecialchars(
 );
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= htmlspecialchars($idiomaActual) ?>">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -224,7 +225,10 @@ $csrfSeguro = htmlspecialchars(
     <nav class="navbar navbar-light bg-white border-bottom">
         <div class="container px-4 px-lg-5">
             <a class="navbar-brand" href="index.php">Mi Tienda</a>
-            <a class="btn btn-outline-dark" href="index.php">Volver a la tienda</a>
+            <div class="d-flex align-items-center gap-2">
+                <?php selectorIdioma(); ?>
+                <a class="btn btn-outline-dark" href="index.php">Volver a la tienda</a>
+            </div>
         </div>
     </nav>
 
