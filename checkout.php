@@ -253,6 +253,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } catch (Throwable $ex) {
                 $conexion->rollback();
                 $errores[] = 'No se ha podido completar el pedido. Inténtalo de nuevo.';
+                error_log('CHECKOUT ERROR: ' . $ex->getMessage());
             }
         }
     }
