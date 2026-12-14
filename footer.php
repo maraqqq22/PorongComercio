@@ -1,4 +1,3 @@
-
 <?php
 // Footer común de la web.
 
@@ -99,3 +98,9 @@
             </div>
         </div>
     </footer>
+<?php
+// Traductor de Google (solo si el idioma elegido no es el español)
+if (function_exists('scriptTraductor')) {
+    scriptTraductor();
+}
+?>

@@ -11,6 +11,9 @@ $pagina = $_GET['p'] ?? null;
 $idproducto = $_GET['id'] ?? null;
 $tipo = $_GET['tipo'] ?? 'todos';
 
+// Selector de idioma (cookie + traductor de Google)
+require_once 'idioma.php';
+
 $busqueda = $_GET['q'] ?? '';
 $busqueda = is_string($busqueda) ? trim($busqueda) : '';
 $busqueda = function_exists('mb_substr')
@@ -39,7 +42,7 @@ if ($sesionIniciada) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= htmlspecialchars($idiomaActual) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -123,6 +126,8 @@ if ($sesionIniciada) {
                 </form>
 
                 <div class="d-flex align-items-center gap-2">
+                    <?php selectorIdioma(); ?>
+
                     <a
                         class="btn btn-outline-dark"
                         href="<?= $sesionIniciada ? 'cuenta.php' : 'login.php' ?>"

@@ -3,6 +3,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+require_once 'idioma.php';
 require_once 'conexion.php';
 
 $esAjax = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';
@@ -213,7 +214,7 @@ while ($fila = $resultado->fetch_assoc()) {
 $stmt->close();
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= htmlspecialchars($idiomaActual) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -230,7 +231,10 @@ $stmt->close();
 </head>
 <body>
 <main class="container py-5">
-    <h1 class="mb-4">Mi carrito</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Mi carrito</h1>
+        <?php selectorIdioma(); ?>
+    </div>
 
     <?php if (empty($productos)): ?>
         <p>Tu carrito está vacío.</p>
