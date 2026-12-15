@@ -4,7 +4,7 @@ El primer objetivo es coger la plantilla MultiShop y dividir index.html en secci
 
 Para el desarrollo, no haremos commits a la rama "main", sino que haremos como en ISO2 y todo del desarrollo se hará en ramas aparte hasta que sea estable, una vez tengamos una versión estable la mergearemos a "main".
 
-# TO-DO (usando multishop como referencia, y en orden de prioridad):
+# TO-DO (usando multishop como referencia, maracando las responsabilidades individuales):
 
 - (D) Carrito con cookies e integración para poder añadir productos y quitarlos.
 
